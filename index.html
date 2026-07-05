@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Cricket Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-green: #10b981;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+        }
+
+        .team-dashboard {
+            display: grid;
+            height: 100vh;
+            grid-template-rows: auto 1fr;
+        }
+
+        .top-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-card);
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background-color: #f5f3ff;
+        }
+
+        button.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        input {
+            width: 320px;
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .container {
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .league-section {
+            margin-bottom: 40px;
+        }
+
+        .league-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .league-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background-color: var(--border-color);
+        }
+
+        .cards-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .img-container {
+            position: relative;
+            height: 160px;
+            background-color: #0f172a; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .squad-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; 
+        }
+
+        /* FIXED LOGO CONTAINER SETUP */
+        .logo-img-wrapper {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffffff;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            padding: 6px; /* Cushion space around the logo */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Clips anything expanding past the wrapper */
+        }
+
+        /* FIXED LOGO RENDERING METHOD */
+        .logo-img {
+            max-width: 120%;
+            max-height: 220%;
+            width: auto;
+            height: auto;
+            object-fit: contain; /* Keeps original layout shape without distortion */
+            border-radius: 50%;
+        }
+
+        .card-content {
+            padding: 40px 20px 20px 20px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .team-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .team-category {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: #f5f3ff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .chase-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .chase-btn:hover {
+            background-color: #3730a3;
+            color: #ffffff;
+        }
+
+        .chase-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* Kolkata Knight Riders */
+.team-kkr .logo-img-wrapper {
+    width: 85px;
+    height: 85px;
+    padding: 6px;
+}
+
+.team-kkr .logo-img {
+    width: 50%;
+    height: 50%;
+    object-fit: contain;
+}
+
+/* Punjab Kings */
+.team-pbks .logo-img-wrapper {
+    width: 80px;
+    height: 80px;
+    padding: 8px;
+}
+
+.team-pbks .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Royal Challengers Bangaluru */
+.team-rcb .logo-img-wrapper {
+    width: 82px;
+    height: 82px;
+    padding: 7px;
+}
+
+.team-rcb .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Dhaka Capitals */
+.team-dc .logo-img-wrapper {
+    width: 78px;
+    height: 78px;
+    padding: 9px;
+}
+
+.team-dc .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Noakhali Express */
+.team-ne .logo-img-wrapper {
+    width: 80px;
+    height: 80px;
+    padding: 8px;
+}
+
+.team-ne .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Antigua and Barbuda Falcons */
+.team-abf .logo-img-wrapper {
+    width: 75px;
+    height: 75px;
+    padding: 10px;
+}
+
+.team-abf .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Barbados */
+.team-barbados .logo-img-wrapper {
+    width: 80px;
+    height: 80px;
+    padding: 8px;
+}
+
+.team-barbados .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Jamacia Kingsmen */
+.team-jk .logo-img-wrapper {
+    width: 82px;
+    height: 82px;
+    padding: 7px;
+}
+
+.team-jk .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Guyana Amazon Warriors */
+.team-gaw .logo-img-wrapper {
+    width: 80px;
+    height: 80px;
+    padding: 8px;
+}
+
+.team-gaw .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Saint Lucia Kings */
+.team-slk .logo-img-wrapper {
+    width: 78px;
+    height: 78px;
+    padding: 9px;
+}
+
+.team-slk .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Trinbago Knight Riders */
+.team-tkr .logo-img-wrapper {
+    width: 85px;
+    height: 85px;
+    padding: 6px;
+}
+
+.team-tkr .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+        @media (max-width: 768px) {
+            .top-navbar {
+                flex-direction: column;
+                gap: 16px;
+            }
+            input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="team-dashboard">
+        <div class="top-navbar">
+            <div class="buttons" id="btns"></div>
+            <div class="input-div">
+                <input type="text" id="search" placeholder="Search teams..." onkeyup="searchItem()">
+            </div>
+        </div>
+        <div class="container" id="showData"></div>
+    </div>
+
+    <script src="./assignment.object.js"></script>
+</body>
+</html>
